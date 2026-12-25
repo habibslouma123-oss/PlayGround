@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Étoile Football Challenge</title>
+  <style>
+    :root{--red:#c81724;--dark:#091526;--gold:#f3b83e;--cream:#fffaf0}
+    *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,Helvetica,sans-serif;background:#07111f;color:white}
+    #game{position:relative;width:100%;height:100%;min-height:480px;background:linear-gradient(180deg,#152b48 0 58%,#1d5f40 58%);overflow:hidden;touch-action:none}
+    #game:before{content:"";position:absolute;left:-8%;right:-8%;bottom:-19%;height:48%;border-radius:50% 50% 0 0;background:repeating-conic-gradient(from 0deg at 50% 55%,#2b754e 0 4deg,#267047 4deg 8deg);opacity:.95}
+    .pitch-lines{position:absolute;left:7%;right:7%;bottom:4%;height:31%;border:3px solid rgba(255,255,255,.38);border-radius:48% 48% 8% 8%;pointer-events:none}
+    .pitch-lines:before{content:"";position:absolute;left:34%;right:34%;top:-3px;height:46%;border:3px solid rgba(255,255,255,.38);border-top:0;border-radius:0 0 50% 50%}
+    header{position:absolute;z-index:5;top:0;left:0;right:0;height:90px;display:flex;align-items:center;justify-content:space-between;padding:14px 34px;background:linear-gradient(180deg,rgba(5,13,27,.96),rgba(5,13,27,.72) 78%,transparent)}
+    .brand{display:flex;align-items:center;gap:12px}.brand img{height:62px;width:62px;object-fit:contain;background:white;border-radius:50%;padding:3px}.brand small{display:block;color:#dce7f5;font-size:11px;letter-spacing:3px}.brand strong{font-family:Georgia,serif;font-size:22px}
+    .stats{display:flex;gap:10px}.stat{min-width:92px;height:54px;border-radius:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);text-align:center;padding-top:7px}.stat span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:2px;color:#aebbd0}.stat b{font-size:24px;line-height:26px}.stat.score b{color:var(--gold)}
+    #stage{position:absolute;z-index:3;left:50%;bottom:18%;width:min(760px,76vw);height:min(380px,50vh);transform:translateX(-50%)}
+    .goal{position:absolute;left:50%;top:22px;width:74%;height:72%;transform:translateX(-50%);border:7px solid rgba(255,255,255,.96);border-bottom:0;border-radius:4px 4px 0 0;filter:drop-shadow(0 10px 10px rgba(0,0,0,.22));overflow:hidden;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 3px,transparent 3px 32px),repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 3px,transparent 3px 32px)}
+    .goal:after{content:"";position:absolute;inset:0;border:2px solid rgba(255,255,255,.12)}
+    #ball{position:absolute;z-index:5;width:74px;height:74px;border-radius:50%;left:calc(50% - 37px);bottom:18px;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#f2f2ea 13% 55%,#ddd 56%);box-shadow:0 13px 18px rgba(0,0,0,.35);transition:transform .12s;will-change:left,bottom,transform}
+    #ball:before{content:"★";position:absolute;inset:19px;color:#111;border-radius:50%;background:#111;font-size:24px;text-align:center;line-height:35px;transform:scale(.55)}
+    .target{position:absolute;z-index:6;width:54px;height:54px;border-radius:50%;border:3px solid var(--gold);background:rgba(243,184,62,.14);box-shadow:0 0 24px rgba(243,184,62,.5);transform:translate(-50%,-50%);pointer-events:none}.target:after{content:"★";position:absolute;inset:0;text-align:center;line-height:48px;color:var(--gold);font-size:24px}
+    #keeper{position:absolute;z-index:4;left:50%;bottom:23%;width:70px;height:112px;transform:translateX(-50%);transition:left .24s}.keeper-head{position:absolute;left:20px;top:0;width:31px;height:31px;border-radius:50%;background:#7d4b32}.keeper-body{position:absolute;left:8px;top:27px;width:55px;height:72px;border-radius:18px 18px 8px 8px;background:var(--gold);border:3px solid #fff}.keeper-body:after{content:"1";position:absolute;inset:12px 0 auto;text-align:center;font-weight:bold;color:#111}.arm{position:absolute;top:38px;width:48px;height:12px;background:#7d4b32;border-radius:8px}.arm.left{left:-24px;transform:rotate(-35deg)}.arm.right{right:-24px;transform:rotate(35deg)}
+    #tip{position:absolute;z-index:8;left:50%;bottom:8%;transform:translateX(-50%);font-weight:bold;font-size:13px;text-transform:uppercase;letter-spacing:2px;color:#fff;text-shadow:0 2px 6px #000}
+    #overlay{position:absolute;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(200,23,36,.18),rgba(5,13,27,.72));backdrop-filter:blur(4px)}
+    .card{width:min(520px,calc(100% - 40px));text-align:center;border-radius:24px;padding:28px 32px 30px;background:linear-gradient(145deg,rgba(13,29,50,.96),rgba(7,17,31,.98));border:1px solid rgba(255,255,255,.15);box-shadow:0 24px 70px rgba(0,0,0,.45)}
+    .card img{width:110px;height:110px;object-fit:contain;border-radius:50%;background:white;padding:5px}.card h1{margin:10px 0 4px;font-family:Georgia,serif;font-size:38px}.card p{margin:7px auto 20px;max-width:390px;color:#bdc9d8;line-height:1.5}.card button{border:0;border-radius:12px;padding:15px 28px;background:var(--red);color:white;font-weight:bold;font-size:15px;text-transform:uppercase;letter-spacing:2px;cursor:pointer;box-shadow:0 10px 25px rgba(200,23,36,.28)}.card button:hover{filter:brightness(1.12)}
+    .hidden{display:none!important}
+    @media(max-width:650px){header{height:76px;padding:9px 12px}.brand img{height:48px;width:48px}.brand strong{font-size:16px}.brand small{font-size:8px}.stats{gap:5px}.stat{min-width:64px;height:48px}.stat b{font-size:20px}.stat span{font-size:8px}#stage{width:92vw;height:42vh;bottom:20%}.goal{width:84%}.tip{font-size:11px}.card h1{font-size:30px}}
+  </style>
+</head>
+<body>
+<main id="game">
+  <div class="pitch-lines"></div>
+  <header>
+    <div class="brand"><img src="assets/team-logo.png" alt="Étoile du Sahel logo"><div><small>ÉTOILE DU SAHEL</small><strong>Penalty Challenge</strong></div></div>
+    <div class="stats"><div class="stat"><span>Time</span><b id="time">30</b></div><div class="stat score"><span>Goals</span><b id="score">0</b></div></div>
+  </header>
+  <div id="stage"><div class="goal"></div><div id="keeper"><div class="arm left"></div><div class="arm right"></div><div class="keeper-head"></div><div class="keeper-body"></div></div><div id="target" class="target"></div><div id="ball"></div></div>
+  <div id="tip">Aim for the golden star</div>
+  <div id="overlay"><div class="card"><img src="assets/team-logo.png" alt="Étoile du Sahel"><h1 id="title">Match Day!</h1><p id="subtitle">Hit the golden target inside the goal. Beat the keeper before time runs out.</p><button id="start">Start Match</button></div></div>
+</main>
+<script>
+const game=document.getElementById('game'), stage=document.getElementById('stage'), ball=document.getElementById('ball'), target=document.getElementById('target'), keeper=document.getElementById('keeper'), overlay=document.getElementById('overlay'), start=document.getElementById('start'), timeEl=document.getElementById('time'), scoreEl=document.getElementById('score'), tip=document.getElementById('tip');
+let playing=false,score=0,time=30,timer=null,targetX=50,targetY=48,aimX=50,aimY=48,shot=false;
+function placeTarget(){targetX=24+Math.random()*52;targetY=36+Math.random()*34;target.style.left=targetX+'%';target.style.top=targetY+'%';}
+function resetBall(){ball.style.transition='transform .12s';ball.style.left='calc(50% - 37px)';ball.style.bottom='18px';ball.style.transform='translate(0,0) rotate(0deg)';}
+function updateKeeper(){keeper.style.left=(38+Math.random()*24)+'%';}
+function aim(e){if(!playing||shot)return;const r=stage.getBoundingTargetRect?stage.getBoundingClientRect():stage.getBoundingClientRect();const cx=e.touches?e.touches[0].clientX:e.clientX;const cy=e.touches?e.touches[0].clientY:e.clientY;aimX=((cx-r.left)/r.width)*100;aimY=((cy-r.top)/r.height)*100;aimX=Math.max(10,Math.min(90,aimX));aimY=Math.max(18,Math.min(82,aimY));}
+stage.addEventListener('pointermove',aim);stage.addEventListener('pointerdown',e=>{e.preventEventDefault?.();aim(e);shoot();});
+function shoot(){if(!playing||shot)return;shot=true;const rect=stage.getBoundingClientRect(),tx=aimX/100*rect.width,ty=aimY/100*rect.height,bx=rect.width/2,by=rect.height-55;ball.style.transition='transform .42s cubic-bezier(.2,.7,.25,1), left .42s cubic-bezier(.2,.7,.25,1), bottom .42s cubic-bezier(.2,.7,.25,1)';ball.style.left=(tx-37)+'px';ball.style.bottom=(rect.height-ty-37)+'px';ball.style.transform='rotate(720deg) scale(.58)';const dist=Math.hypot(tx-targetX/100*rect.width,ty-targetY/100*rect.height);const keeperPos=parseFloat(keeper.style.left||'50');const save=Math.abs(aimX-keeperPos)<12&&Math.random()<.48;setTimeout(()=>{if(!save&&aimX>13&&aimX<87&&aimY>25&&aimY<78){score++;scoreEl.textContent=score;tip.textContent=dist<10?'Perfect strike!':'Goal!';tip.style.color='#f3b83e'}else{tip.textContent=save?'Keeper save!':'Missed!';tip.style.color='#fff'}updateKeeper();},360);setTimeout(()=>{resetBall();placeTarget();shot=false;},760)}
+function tick(){time--;timeEl.textContent=time;if(time<=0)endMatch();}
+function startMatch(){score=0;time=30;scoreEl.textContent='0';timeEl.textContent='30';playing=true;overlay.classList.add('hidden');tip.textContent='Aim for the golden star';tip.style.color='#fff';placeTarget();resetBall();updateKeeper();clearInterval(timer);timer=setInterval(tick,1000)}
+function endMatch(){playing=false;clearInterval(timer);document.getElementById('title').textContent=score>=12?'Star of the Match!':score>=7?'Great Performance!':'Keep Practising!';document.getElementById('subtitle').textContent=`You scored ${score} goal${score===1?'':'s'} for Étoile du Sahel. ${score>=12?'The fans are roaring!':'Challenge your record!'}`;start.textContent='Play Again';overlay.classList.remove('hidden')}
+start.addEventListener('click',startMatch);
+placeTarget();
+</script>
+</body>
+</html>
