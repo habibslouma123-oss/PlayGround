@@ -4,50 +4,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#07100e" />
+  <link rel="icon" href="data:," />
   <title>ESS Penalty Kings ⭐</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="game-shell">
-    <div id="scene" aria-label="3D football stadium"></div>
-    <div class="vignette"></div>
+    <canvas id="scene" aria-label="Three-dimensional football stadium penalty game"></canvas>
     <header class="topbar">
-      <a class="brand" href="#" aria-label="ESS Penalty Kings home">
-        <div class="crest"><span class="crest-star">★</span><b>ESS</b><i>1925</i></div>
-        <div class="brand-copy"><strong>ESS <span>PENALTY KINGS</span></strong><small>ÉTOILE SPORTIVE DU SAHEL</small></div>
-      </a>
-      <div class="match-pill"><span class="live-dot"></span> SHOOTOUT <i>•</i> SOUSSE, TUNISIA</div>
-      <button class="sound-btn" id="soundToggle" aria-label="Toggle sound"><span id="soundIcon">♫</span><span class="sound-label">SOUND ON</span></button>
+      <div class="brand" aria-label="Étoile Sportive du Sahel">
+        <div class="crest"><span>★</span><b>ESS</b><i>1925</i></div>
+        <div><strong>ESS <span>PENALTY KINGS</span></strong><small>ÉTOILE SPORTIVE DU SAHEL</small></div>
+      </div>
+      <div class="match-pill">● SHOOTOUT <i>•</i> SOUSSE, TUNISIA</div>
     </header>
-
     <section class="scoreboard" aria-live="polite">
-      <div class="score-team active-team"><div class="mini-crest">★</div><div><b>ESS</b><small>HOME</small></div></div>
+      <div class="team"><span class="mini-crest">★</span><div><b>ESS</b><small>HOME</small></div></div>
       <div class="score-core"><div class="scoreline"><span id="essScore">0</span><i>:</i><span id="oppScore">0</span></div><div class="round-label" id="roundLabel">PENALTY 1 OF 5</div></div>
-      <div class="score-team away-team"><div><b id="oppName">RIVALS</b><small>AWAY</small></div><div class="opp-mark">◈</div></div>
-      <div class="score-meta"><span class="meta-label">SAVES</span><strong id="saveCount">0</strong><span class="meta-divider"></span><span class="meta-label">DIFFICULTY</span><select id="difficulty" aria-label="Goalkeeper difficulty"><option value="rookie">ROOKIE</option><option value="pro" selected>PRO</option><option value="legend">LEGEND</option></select></div>
+      <div class="team away"><div><b>RIVALS</b><small>AWAY</small></div><span class="opp-mark">◈</span></div>
     </section>
-
-    <div class="aim-hud" id="aimHud"><span class="aim-kicker">AIMING</span><span id="aimReadout">CENTER · MID</span></div>
-    <div class="shot-marker" id="shotMarker"><span></span></div>
-
-    <section class="feedback" id="feedback" aria-live="assertive"><span class="feedback-kicker">THE CROWD IS WAITING</span><strong>Pick your corner.</strong><small>Drag anywhere on the pitch to aim</small></section>
-
-    <div class="bottom-controls">
-      <div class="control-tip"><span class="tip-icon">↔</span><div><b>AIM YOUR SHOT</b><small>Drag to pick a corner</small></div></div>
-      <div class="power-control"><div class="power-head"><span>SHOT POWER</span><b id="powerValue">78%</b></div><input id="power" type="range" min="35" max="100" value="78" aria-label="Shot power"/><div class="power-scale"><span>PLACED</span><span>THUNDERBOLT</span></div></div>
-      <button class="shoot-button" id="shootBtn"><span class="shoot-icon">➤</span><span id="shootLabel">TAKE THE SHOT</span><kbd>SPACE</kbd></button>
+    <div class="aim-hud" id="aimHud"><span>AIM</span><b id="aimReadout">CENTER · MID</b></div>
+    <section class="feedback" id="feedback" aria-live="polite"><b id="feedbackTitle">Pick your corner.</b><small id="feedbackHelp">Drag on the pitch to aim</small></section>
+    <div class="controls">
+      <label class="power-control"><span>SHOT POWER <b id="powerValue">78%</b></span><input id="power" type="range" min="35" max="100" value="78" aria-label="Shot power"></label>
+      <button class="shoot-button" id="shootBtn" type="button">⚽ <span id="shootLabel">TAKE THE SHOT</span></button>
     </div>
-    <div class="mobile-tip">SWIPE TO AIM <span>•</span> TAP TO SHOOT</div>
-
+    <div class="mobile-tip">DRAG TO AIM <span>•</span> TAP TO SHOOT</div>
+    <footer><span>★ ALWAYS RED. ALWAYS WHITE.</span><span>STADE OLYMPIQUE DE SOUSSE</span><span>EST. 1925</span></footer>
     <div class="overlay" id="resultOverlay" hidden>
-      <div class="result-card"><div class="result-star">★</div><p class="result-eyebrow" id="resultEyebrow">A MOMENT FOR THE HISTORY BOOKS</p><h1 id="resultTitle">GOAL!</h1><p id="resultText">The Red &amp; White rise as one.</p><div class="result-score"><span>ESS</span><b id="finalScore">0 — 0</b><span>RIVALS</span></div><button id="nextBtn">NEXT PENALTY <span>→</span></button></div>
+      <div class="result-card"><div class="result-star">★</div><p id="resultEyebrow">A MOMENT FOR THE HISTORY BOOKS</p><h1 id="resultTitle">GOAL!</h1><p id="resultText">The Red &amp; White rise as one.</p><div class="result-score"><span>ESS</span><b id="finalScore">0 — 0</b><span>RIVALS</span></div><button id="nextBtn" type="button">NEXT PENALTY →</button></div>
     </div>
-    <div class="toast" id="toast" role="status"></div>
-    <footer><span>★ <b>ALWAYS RED. ALWAYS WHITE.</b></span><span>STADE OLYMPIQUE DE SOUSSE</span><span>EST. 1925</span></footer>
   </main>
-  <script type="module" src="game.js"></script>
+  <script src="game.js" defer></script>
 </body>
 </html>
