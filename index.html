@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <title>Royals Cup — Football Arcade</title>
+  <style>
+    :root{--blue:#142c69;--bright:#2678f6;--gold:#f6c94c;--ink:#07142f;--paper:#f5f7fb}
+    *{box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden;font-family:Inter,Arial,sans-serif;background:#08142b;color:white;touch-action:none}
+    canvas{display:block;width:100%;height:100%;background:#4da85c}
+    #shell{position:relative;width:100%;height:100%;overflow:hidden}
+    #topbar{position:absolute;top:0;left:0;right:0;height:74px;padding:10px 18px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+    .club{display:flex;gap:9px;align-items:center;text-shadow:0 2px 8px #001}
+    .crest{width:49px;height:49px;border-radius:50% 50% 46% 46%;border:3px solid var(--gold);background:linear-gradient(135deg,#315faa 0 50%,#10295e 50%);display:grid;place-items:center;font-weight:950;font-size:18px;box-shadow:0 4px 12px #0018}
+    .clubname{font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.8px}.clubname small{display:block;color:#dce7ff;font-size:10px;font-weight:700;letter-spacing:1.4px}
+    #scoreboard{position:absolute;left:50%;top:10px;transform:translateX(-50%);height:54px;min-width:270px;display:flex;align-items:center;justify-content:center;border-radius:28px;background:#07162ff0;border:2px solid #ffffff22;box-shadow:0 8px 25px #0018;overflow:hidden}
+    .team{height:100%;display:flex;align-items:center;gap:7px;padding:0 14px;font-size:12px;font-weight:900}.team:first-child{background:#1c62c8}.team:last-child{background:#26334e}.badge{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:10px;border:2px solid #fff6}.badge.gold{background:var(--gold);color:#18305f}.badge.red{background:#c83a50}.score{font-size:24px;font-weight:950;width:58px;text-align:center;letter-spacing:5px;padding-left:5px}
+    #clock{position:absolute;right:18px;top:17px;font-size:19px;font-weight:900;background:#07162fe8;border:1px solid #ffffff24;border-radius:14px;padding:8px 12px}
+    #pause{pointer-events:auto;border:0;color:white;background:#07162fdd;width:42px;height:42px;border-radius:50%;font-size:17px;cursor:pointer;margin-left:8px}
+    #overlay{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#07162fd8,#10295ed9);z-index:5;transition:.25s}.panel{width:min(520px,calc(100% - 32px));text-align:center;padding:32px 28px;border-radius:26px;background:#0a1b3beb;border:1px solid #ffffff25;box-shadow:0 24px 70px #001a}
+    .panelcrest{width:82px;height:82px;margin:-72px auto 14px;border-radius:50%;border:5px solid var(--gold);background:linear-gradient(135deg,#2e70c9 50%,#11285d 50%);display:grid;place-items:center;font-size:27px;font-weight:950;box-shadow:0 12px 25px #0018}
+    h1{font-size:clamp(38px,8vw,66px);line-height:.9;margin:8px 0 12px;text-transform:uppercase;letter-spacing:-3px}.hype{color:#adbedb;font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.panel p{color:#bed0eb;line-height:1.55;margin:12px auto 20px;max-width:390px}
+    .btn{border:0;border-radius:16px;background:var(--gold);color:#102458;height:58px;padding:0 26px;font-weight:950;font-size:15px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;box-shadow:0 8px 0 #b68d27;transition:.12s}.btn:active{transform:translateY(5px);box-shadow:0 3px 0 #b68d27}
+    #controls{position:absolute;inset:0;pointer-events:none;z-index:3}.control{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;border:2px solid #ffffff55;background:#07162f55;box-shadow:inset 0 0 20px #ffffff12,0 6px 20px #0015}
+    #stick{left:max(20px,env(safe-area-inset-left));border-radius:50%}#knob{position:absolute;width:46px;height:46px;left:23px;top:23px;border-radius:50%;background:#ffffffbb;border:3px solid white;box-shadow:0 4px 12px #0017}
+    #actions{right:max(20px,env(safe-area-inset-right));display:flex;gap:10px;width:auto;border:0;background:none;box-shadow:none}.action{pointer-events:auto;width:78px;height:78px;border-radius:50%;border:3px solid #fff8;background:#1d68cddd;color:white;font-weight:950;text-transform:uppercase;font-size:12px;box-shadow:0 6px 18px #0018}.action.shoot{width:92px;height:92px;background:var(--gold);color:#102458;border-color:#fff;margin-top:-14px}
+    #hint{position:absolute;bottom:max(120px,calc(env(safe-area-inset-bottom) + 110px));left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:12px;background:#07162faa;font-size:11px;font-weight:800;color:#dce7ff;letter-spacing:.4px;opacity:0;transition:.2s}
+    @media(max-width:700px){#topbar{height:64px;padding:8px} .clubname{display:none}.crest{width:42px;height:42px}.crest{font-size:15px}#scoreboard{top:8px;height:46px;min-width:210px}.team{padding:0 7px;font-size:10px}.badge{width:23px;height:23px}.score{width:48px;font-size:20px}#clock{right:8px;top:62px;font-size:14px;padding:7px 9px}.control{width:82px;height:82px}#knob{width:42px;height:42px;left:20px;top:20px}.action{width:64px;height:64px}.action.shoot{width:78px;height:78px}.panel{padding:28px 20px}.panelcrest{width:70px;height:70px;margin-top:-62px}}
+  </style>
+</head>
+<body>
+<div id="shell">
+  <canvas id="game"></canvas>
+  <div id="topbar">
+    <div class="club"><div class="crest">KR</div><div class="clubname">Kingston Royals<small>THE GLORY CLUB</small></div></div>
+    <div id="scoreboard"><div class="team"><span class="badge gold">KR</span>KNG</div><div id="score" class="score">0-0</div><div class="team"><span class="badge red">R</span>RIV</div><button id="pause" title="Pause">Ⅱ</button></div>
+    <div id="clock">00:00</div>
+  </div>
+  <div id="controls"><div id="stick" class="control"><div id="knob"></div></div><div id="actions"><button id="pass" class="action">Pass</button><button id="shoot" class="action shoot">Shoot</button></div><div id="hint">Move with the stick · Shoot at goal</div></div>
+  <div id="overlay"><div class="panel"><div class="panelcrest">KR</div><div class="hype">Royals Cup · Semi Final</div><h1 id="title">Match<br>Day</h1><p id="desc">Beat the Rovers before the final whistle. Carry the ball, dodge defenders and find the back of the net.</p><button id="start" class="btn">Kick Off</button></div></div>
+</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,scale,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);scale=Math.min(W/390,H/720)}resize();addEventListener('resize',resize);
+const state={mode:'menu',time:60,score:[0,0],last:0,paused:false};
+let player,opponents=[],ball,particles=[];
+function reset(){player={x:W*.5,y:H*.72,r:15,vx:0,vy:0,hasBall:true,stun:0};opponents=[];for(let i=0;i<6;i++)opponents.push({x:W*(.14+(i%3)*.36),y:H*(.18+Math.floor(i/3)*.22),r:15,vx:0,vy:0,phase:i*1.7,stun:0});ball={x:player.x,y:player.y+20,r:7,vx:0,vy:0,owner:player,rot:0};particles=[];state.time=60;state.score=[0,0];state.mode='play';state.paused=false;document.getElementById('score').textContent='0-0';document.getElementById('overlay').style.display='none';document.getElementById('hint').style.opacity=1;setTimeout(()=>document.getElementById('hint').style.opacity=0,3500)}
+let keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){e.preventDefault();shoot()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let stick={active:false,x:0,y:0,dx:0,dy:0,id:null};const stickEl=document.getElementByById('stick'),knob=document.getElementById('knob');
+function stickMove(e){if(!stick.active)return;const r=stickEl.getBoundingClientRect(),t=e.touches?e.touches[0]:e;let dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy),lim=27;if(m>lim){dx=dx/m*lim;dy=dy/m*lim}stick.dx=dx/lim;stick.dy=dy/lim;knob.style.transform=`translate(${dx}px,${dy}px)`}
+stickEl.addEventListener('pointerdown',e=>{stick.active=true;stick.id=e.pointerId;stickEl.setPointerCapture(e.pointerId);stickMove(e)});stickEl.addEventListener('pointermove',stickMove);stickEl.addEventListener('pointerup',()=>{stick.active=false;stick.dx=stick.dy=0;knob.style.transform='translate(0,0)'});
+function shoot(){if(state.mode!=='play'||state.paused)return;if(ball.owner===player){ball.owner=null;const tx=W/2,ty=H*.09,dx=tx-player.x,dy=ty-player.y,m=Math.hypot(dx,dy)||1;ball.vx=dx/m*(350+Math.random()*70);ball.vy=dy/m*(350+Math.random()*70)} }
+function pass(){if(state.mode!=='play'||state.paused)return;if(ball.owner===player){ball.owner=null;ball.vx=(Math.random()-.5)*80;ball.vy=-300} }
+document.getElementById('shoot').addEventListener('pointerdown',e=>{e.preventPrevent;shoot()});document.getElementById('pass').addEventListener('pointerdown',e=>{e.preventPrevent;pass()});
+document.getElementById('start').addEventListener('click',reset);document.getElementById('pause').addEventListener('click',()=>{if(state.mode==='play'){state.paused=!state.paused;document.getElementById('pause').textContent=state.paused?'▶':'Ⅱ'} });
+function burst(x,y,c,n=12){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=50+Math.random()*180;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:2+Math.random()*5,c,life:1})}}
+function drawPitch(){ctx.fillStyle='#2f9d55';ctx.fillRect(0,0,W,H);ctx.globalAlpha=.13;for(let x=0;x<W;x+=H/12){ctx.fillStyle=((Math.floor(x/(H/12)))%2?'#fff':'#061');ctx.fillRect(x,0,H/12,H)}ctx.globalAlpha=1;ctx.strokeStyle='#eaf4e8';ctx.lineWidth=3;const pad=18;ctx.strokeRect(pad,pad,W-pad*2,H-pad*2);ctx.beginPath();ctx.moveTo(pad,H*.5);ctx.lineTo(W-pad,H*.5);ctx.stroke();ctx.beginPath();ctx.arc(W/2,H*.5,70,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#174a2e';ctx.fillRect(pad,H*.12,W-pad*2,4);ctx.strokeStyle='#fff';ctx.strokeRect(W*.28,H*.08,W*.44,H*.14);ctx.strokeRect(W*.37,H*.08,W*.26,H*.06);ctx.fillStyle='#2c6f42';ctx.fillRect(W*.28,pad,W*.44,4);}
+function playerShape(p,blue,name){ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#07162f55';ctx.beginPath();ctx.ellipse(0,14,16,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=blue?'#2479df':'#b6374c';ctx.beginPath();ctx.arc(0,0,p.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.font='900 9px Arial';ctx.textAlign='center';ctx.fillText(name,0,3);ctx.restore()}
+function update(dt){if(state.mode!=='play'||state.paused)return;state.time-=dt;if(state.time<=0){state.time=0;endGame()}let dx=stick.dx,dy=stick.dy;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;if(keys.w||keys.arrowup)dy-=1;if(keys.s||keys.arrowdown)dy+=1;const m=Math.hypot(dx,dy)||1;if(m>1){dx/=m;dy/=m}if(player.stun>0)player.stun-=dt;else{player.vx+=dx*900*dt;player.vy+=dy*900*dt}player.vx*=.82;player.vy*=.82;player.x=Math.max(28,Math.min(W-28,player.x+player.vx*dt));player.y=Math.max(H*.12,Math.min(H-28,player.y+player.vy*dt));if(ball.owner===player){ball.x=player.x+(dy<-.2?-3:0);ball.y=player.y+22;ball.owner=player}else{ball.vx*=.992;ball.vy*=.992;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;if(ball.x<ball.r||ball.x>W-ball.r){ball.vx*=-.75;ball.x=Math.max(ball.r,Math.min(W-ball.r,ball.x))}if(ball.y<ball.r||ball.y>H-ball.r){ball.vy*=-.75;ball.y=Math.max(ball.r,Math.min(H-ball.r,ball.y))}}
+for(const o of opponents){o.stun=Math.max(0,o.stun-dt);const target=ball.owner===player?player:ball;o.phase+=dt;if(o.stun<=0){let ox=target.x-o.x,oy=target.y-o.y,mm=Math.hypot(ox,oy)||1;const wobble=Math.sin(o.phase*2)*.12;o.vx+=(ox/mm+Math.cos(o.phase)*wobble)*155*dt;o.vy+=(oy/mm+Math.sin(o.phase)*wobble)*155*dt;o.vx*=.94;o.vy*=.94;o.x=Math.max(28,Math.min(W-28,o.x+o.vx));o.y=Math.max(H*.12,Math.min(H-28,o.y+o.vy))}if(Math.hypot(o.x-player.x,o.y-player.y)<31&&ball.owner===player){ball.owner=o;ball.vx=o.vx*2;ball.vy=o.vy*2;player.stun=.8;burst(player.x,player.y,'#f6c94c',8)}}
+if(ball.owner){ball.owner=ball.owner===player?player:ball.owner;if(ball.owner===player){ball.x=player.x;ball.y=player.y+20}else{ball.x=ball.owner.x;ball.y=ball.owner.y+18}}
+if(ball.y<H*.12&&ball.x>W*.28&&ball.x<W*.72&&Math.abs(ball.vy)>20){goal()}
+for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt*1.5;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=180*dt;if(p.life<=0)particles.splice(i,1)}
+}
+function goal(){state.score[0]++;document.getElementById('score').textContent=`${state.score[0]}-${state.score[1]}`;burst(ball.x,Math.max(30,H*.12),'#f6c94c',32);if(state.score[0]>=3){endGame(true)}else resetPositions()}
+function resetPositions(){player.x=W*.5;player.y=H*.72;player.vx=player.vy=0;player.stun=0;player.hasBall=true;ball.owner=player;ball.x=player.x;ball.y=player.y+20;opponents.forEach((o,i)=>{o.x=W*(.14+(i%3)*.36);o.y=H*(.18+Math.floor(i/3)*.22);o.vx=o.vy=0})}
+function endGame(win){state.mode='end';document.getElementById('overlay').style.display='grid';document.getElementById('title').innerHTML=win?'Full<br>Time Win':'Match<br>Over';document.getElementById('desc').textContent=win?`Royals win ${state.score[0]}–${state.score[1]}! Kingston are heading to the cup final.`:`Final score: Royals ${state.score[0]} – Rovers ${state.score[1]}. Take them on again!`;document.getElementById('start').textContent='Play Again'}
+function draw(){drawPitch();ctx.fillStyle='#fff';ctx.fillRect(W*.28,H*.09,W*.44,4);ctx.fillStyle='#fff';ctx.font='900 11px Arial';ctx.textAlign='center';ctx.fillText('ROVERS GOAL',W/2,H*.075);
+for(const o of opponents)playerShape(o,false,'RV');playerShape(player,true,'KR');ctx.save();ctx.translate(ball.x,ball.y);ctx.rotate(ball.rot+=.08);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,ball.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17223a';ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(4,0);ctx.lineTo(1,5);ctx.lineTo(-4,2);ctx.closePath();ctx.fill();ctx.restore();for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+const m=Math.ceil(state.time/60*60);document.getElementById('clock').textContent=`00:${String(m).padStart(2,'0')}`}
+let last=performance.now();function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script>
+</body>
+</html>
